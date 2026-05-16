@@ -1,26 +1,95 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f6f7f9;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --border: #e4e7ec;
+  --border-strong: #cbd2da;
+  --muted: #5b6573;
+  --muted-2: #8b95a4;
+
+  --brand: #0d7a6f;
+  --brand-soft: #e6f4f2;
+  --brand-ink: #064e47;
+
+  --alert: #b42318;
+  --alert-soft: #fef3f2;
+  --caution: #b54708;
+  --caution-soft: #fffaeb;
+  --notice: #175cd3;
+  --notice-soft: #eff8ff;
+  --ok: #027a48;
+  --ok-soft: #ecfdf3;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-muted: var(--muted);
+  --color-muted-2: var(--muted-2);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-ink: var(--brand-ink);
+  --color-alert: var(--alert);
+  --color-alert-soft: var(--alert-soft);
+  --color-caution: var(--caution);
+  --color-caution-soft: var(--caution-soft);
+  --color-notice: var(--notice);
+  --color-notice-soft: var(--notice-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-plex-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0b1018;
+    --foreground: #e6ebf2;
+    --card: #131a25;
+    --border: #1f2937;
+    --border-strong: #2b3645;
+    --muted: #94a2b3;
+    --muted-2: #6b7685;
+
+    --brand: #2dd4bf;
+    --brand-soft: #073330;
+    --brand-ink: #99f6e4;
+
+    --alert: #fda29b;
+    --alert-soft: #2a0c0a;
+    --caution: #fec84b;
+    --caution-soft: #261801;
+    --notice: #84caff;
+    --notice-soft: #0a1f3a;
+    --ok: #6ce9a6;
+    --ok-soft: #062c1c;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+.ecg-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--alert) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--alert) 9%, transparent) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+@keyframes ecg-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+
+.heartbeat {
+  animation: ecg-pulse 1.4s ease-in-out infinite;
 }

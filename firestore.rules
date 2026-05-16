@@ -1,0 +1,52 @@
+rules_version = '2';
+
+// IC-3 Cardiac Companion — strict isolation rules.
+// Paste into Firebase Console → Firestore Database → Rules → Publish.
+//
+// Firestore evaluates all matching rules and grants access if ANY allows.
+// The trailing default-deny is therefore just a safety net for paths we
+// haven't named — explicit allows above always win.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function linkedProfileId() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.profileId;
+    }
+
+    function ownsProfile(pid) {
+      return signedIn() && linkedProfileId() == pid;
+    }
+
+    // Admin override — FlutterFlow tooling. Remove if you don't use FF.
+    match /{document=**} {
+      allow read, write: if request.auth != null
+        && request.auth.token.email == "firebase@flutterflow.io";
+    }
+
+    // Each user owns their own user doc (profileId mapping + sessionFlags map).
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Profile top-level (age, bdate) is readable by any signed-in user so
+    // the /pair page can list candidates. Sensitive recording data
+    // lives in the Data subcollection below and is restricted.
+    match /Profiles/{profileId} {
+      allow read: if signedIn();
+
+      match /Data/{sessionId} {
+        allow read: if ownsProfile(profileId);
+      }
+    }
+
+    // Default deny for any unspecified path.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

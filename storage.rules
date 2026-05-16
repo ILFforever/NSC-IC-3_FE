@@ -1,0 +1,36 @@
+rules_version = '2';
+
+// IC-3 Cardiac Companion — strict isolation rules for Storage.
+// Paste into Firebase Console → Storage → Rules → Publish.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function linkedProfileId() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.profileId;
+    }
+
+    function ownsProfile(pid) {
+      return signedIn() && linkedProfileId() == pid;
+    }
+
+    // Pre-rendered peak.png + avg_peak.png per session — only the linked profile.
+    match /process_results/{profileId}/{allPaths=**} {
+      allow read: if ownsProfile(profileId);
+    }
+
+    // Raw ECG text files — only the linked profile.
+    match /IC3-Results/{profileId}/{allPaths=**} {
+      allow read: if ownsProfile(profileId);
+    }
+
+    // Shared AI reference images — any signed-in user.
+    match /process_results/AI/{file} {
+      allow read: if signedIn();
+    }
+  }
+}
